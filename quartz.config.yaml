@@ -12,6 +12,7 @@ configuration:
     - private
     - templates
     - .obsidian
+    - datas
   theme:
     fontOrigin: googleFonts
     cdnCaching: true
@@ -288,12 +289,14 @@ layout:
     content: {}
     folder:
       exclude:
-        - reader-mode
+        - "@quartz-community/reader-mode"
+        - "@quartz-community/content-meta"
       positions:
         right: []
     tag:
       exclude:
-        - reader-mode
+        - "@quartz-community/reader-mode"
+        - "@quartz-community/content-meta"
       positions:
         right: []
     canvas: {}
