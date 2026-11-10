@@ -3,7 +3,6 @@ description: Direito à Comunicação e Democracia
 created: 2026-11-06
 modified:
 draft: false
-socialImage: "[[Pasted image 20261101115715.png]]"
 ---
 > [!tip] Acompanhar
 > **temas**: democracia digital, liberdade de expressão, proteção de dados, comunicação pública e regulação de plataformas.
