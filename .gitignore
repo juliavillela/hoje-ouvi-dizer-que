@@ -12,6 +12,7 @@ replit.nix
 .quartz/
 quartz/cli/tui/dist/
 .turbo/
+.vscode/
 # scripts
 .venv
 __pycache__/
