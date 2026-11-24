@@ -41,9 +41,8 @@ class VaultPaths:
         all_md_files = []
 
         for path in dir.glob("**/*.md"):
-            if ignore_private:
-                if path.is_relative_to(self.private_dir):
-                    continue
+            if ignore_private and path.is_relative_to(self.private_dir):
+                continue
             all_md_files.append(path)
 
         return all_md_files
@@ -67,7 +66,7 @@ class VaultPaths:
 
         return subfolders
 
-    def get_files(self, dir:Path|None=None, allowed_suffixes:list[str]|None=[".md"]) -> list[Path]:
+    def get_files(self, allowed_suffixes:list[str]|None, dir:Path|None=None) -> list[Path]:
         """
         retorna todos os arquivos (1 nível) dentro de `dir`(opcional).
         caso `dir` não seja informado é usado o vault.
@@ -84,7 +83,10 @@ class VaultPaths:
 
         for child in dir.iterdir():
             if child.is_file():
-                if allowed_suffixes and child.suffix in allowed_suffixes:
+                if allowed_suffixes: 
+                    if child.suffix in allowed_suffixes:
+                        files.append(child)
+                else:
                     files.append(child)
 
         return files

@@ -1,8 +1,10 @@
-from auto.validate.base import Validation
-from auto.problems import Problem
-from auto.constants import FileType, ERROR, WARNING
-from auto.constants import *
 import re
+
+from auto.constants import *
+from auto.constants import ERROR, WARNING, FileType
+from auto.problems import Problem
+from auto.validate.base import Validation
+
 
 def folder_missing(page_type:FileType) -> Problem:
     return Problem(

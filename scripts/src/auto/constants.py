@@ -59,7 +59,7 @@ class FileType:
         return Path(f"{paths.vault_dir}/{self.folder_name}")
 
     def field_list(self) -> list[str]:
-        return list(map(lambda f: f.name, self.fields))
+        return [f.name for f in self.fields]
 
 
 # ----- Campos de metatados obrigatórios em todos os arquivos -----
