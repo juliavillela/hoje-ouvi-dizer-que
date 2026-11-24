@@ -2,7 +2,7 @@ from auto.paths import paths
 
 
 class Validation:
-    def __init__(self, category:str):
+    def __init__(self, category: str):
         self.category = category
         self.paths = paths
         self.problems = []
@@ -12,7 +12,7 @@ class Validation:
         self.print_results()
 
         return self.problems
-    
+
     def validate(self):
         pass
 
@@ -29,5 +29,5 @@ class Validation:
         print()
         for problem in self.problems:
             print(problem)
-        
+
         print()

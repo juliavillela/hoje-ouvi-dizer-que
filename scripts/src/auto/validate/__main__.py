@@ -23,9 +23,7 @@ def run_validation() -> int:
     problems = []
 
     for step in steps:
-        problems.extend(
-            step.run()
-        )
+        problems.extend(step.run())
 
     errors = [p for p in problems if p.level == ERROR]
     warnings = [p for p in problems if p.level == WARNING]
@@ -33,9 +31,11 @@ def run_validation() -> int:
 
     update_pending(errors, warnings, logs)
 
-    if errors: sys.exit(1)
+    if errors:
+        sys.exit(1)
 
-def update_pending(errors:list[Problem], warnings:list[Problem], logs:list[Problem]):
+
+def update_pending(errors: list[Problem], warnings: list[Problem], logs: list[Problem]):
     with open(paths.pending_file, "w") as file:
         error_heading = ["### Erros"]
         errors_md = [p.as_md() for p in errors]
@@ -44,10 +44,17 @@ def update_pending(errors:list[Problem], warnings:list[Problem], logs:list[Probl
         log_heading = ["### Registros"]
         log_md = [p.as_md() for p in logs]
 
-        content = error_heading + errors_md + warning_heading + warning_md + log_heading + log_md
+        content = (
+            error_heading
+            + errors_md
+            + warning_heading
+            + warning_md
+            + log_heading
+            + log_md
+        )
 
         file.write("\n".join(content))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     run_validation()

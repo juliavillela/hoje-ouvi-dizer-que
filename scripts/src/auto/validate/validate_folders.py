@@ -6,45 +6,50 @@ from auto.problems import Problem
 from auto.validate.base import Validation
 
 
-def folder_missing(page_type:FileType) -> Problem:
+def folder_missing(page_type: FileType) -> Problem:
     return Problem(
-        level= ERROR,
+        level=ERROR,
         message=f"Pasta não encontrada: `{page_type.folder_path}`",
-        path= page_type.folder_path,
-        fix = "Manual: verifique se o nome da pasta mudou."
+        path=page_type.folder_path,
+        fix="Manual: verifique se o nome da pasta mudou.",
     )
 
-def filename_without_prefix(page_type:FileType, file_path:Path) -> Problem:
+
+def filename_without_prefix(page_type: FileType, file_path: Path) -> Problem:
     return Problem(
         level=ERROR,
         message=f"Arquivo sem prefixo: `{file_path.name}` em {page_type.folder_name} não corresponde ao padrão de nomeclatura.",
         path=file_path,
-        fix="Manual: adicione o prefixo correto"
+        fix="Manual: adicione o prefixo correto",
     )
 
-def file_outside_folder(page_type:FileType, file_path) -> Problem:
+
+def file_outside_folder(page_type: FileType, file_path) -> Problem:
     return Problem(
         level=WARNING,
         message=f"Arquivo fora da pasta adequada: `{file_path.name}` está fora da pasta esperada `{page_type.folder_name}`",
-        path= file_path,
-        fix="Manual: mover arquivo, renomear, ou ignorar"
+        path=file_path,
+        fix="Manual: mover arquivo, renomear, ou ignorar",
     )
 
-def folder_not_registered(folder_path:Path) -> Problem:
+
+def folder_not_registered(folder_path: Path) -> Problem:
     return Problem(
         level=WARNING,
         message=f"Pasta não registrada: `{folder_path.name}` não consta em `constants`",
         path=folder_path,
-        fix="Manual: registrar ou ignorar."
+        fix="Manual: registrar ou ignorar.",
     )
 
-def folder_without_index(page_type:FileType) -> Problem:
+
+def folder_without_index(page_type: FileType) -> Problem:
     return Problem(
         level=WARNING,
         message=f"Pasta registrada não tem index: `{page_type.folder_name}`",
-        path= Path(page_type.folder_path, INDEX_FILE_NAME),
-        fix="Manual: criar `index.md` dentro da pasta."
+        path=Path(page_type.folder_path, INDEX_FILE_NAME),
+        fix="Manual: criar `index.md` dentro da pasta.",
     )
+
 
 class ValidateFolders(Validation):
     def __init__(self):
@@ -58,33 +63,29 @@ class ValidateFolders(Validation):
             # ignorar arquivos que não tem pasta declarada
             if page_type.folder_name is None:
                 continue
-            
+
             # validar existência
             (problems, validate_files) = self._check_folder_exists(page_type)
             self.problems.extend(problems)
 
             # validar consistência de nomeclatura dentro da pasta
             if validate_files and page_type.prefix_pattern:
-                self.problems.extend(
-                    self._check_files_in_folder_have_prefix(page_type)
-                )
+                self.problems.extend(self._check_files_in_folder_have_prefix(page_type))
 
             # validar index customizado
             if validate_files:
-                self.problems.extend(
-                    self._check_folder_has_custom_index(page_type)
-                )
-            
+                self.problems.extend(self._check_folder_has_custom_index(page_type))
+
             # checar arquivos com prefixo fora da pasta esperada
             if page_type.prefix_pattern:
-                problems = self._check_files_with_prefix_outside_folder(page_type, all_md_files)
+                problems = self._check_files_with_prefix_outside_folder(
+                    page_type, all_md_files
+                )
                 self.problems.extend(problems)
 
         # checar se existem pastas comuns não registradas.
-        self.problems.extend(
-            self._check_unregistered_folders()
-        )
-    
+        self.problems.extend(self._check_unregistered_folders())
+
     def _check_folder_exists(self, page_type) -> tuple[list[Problem], bool]:
         """
         Todas as pastas esperadas devem existir no vault
@@ -96,9 +97,9 @@ class ValidateFolders(Validation):
         # Pasta existe, verificar arquivos dentro da pasta
         return ([], True)
 
-    def _check_files_in_folder_have_prefix(self, page_type:FileType) -> list[Problem]:
-        """ 
-        Todos os arquivos dentro de uma pasta controlada 
+    def _check_files_in_folder_have_prefix(self, page_type: FileType) -> list[Problem]:
+        """
+        Todos os arquivos dentro de uma pasta controlada
         devem ter o prefixo esperado.
         """
         problems = []
@@ -108,12 +109,12 @@ class ValidateFolders(Validation):
             name = file_path.name
             prefix_match = re.match(page_type.prefix_pattern, name)
             if prefix_match is None and name != INDEX_FILE_NAME:
-                problems.append(
-                    filename_without_prefix(page_type, file_path)
-                )
+                problems.append(filename_without_prefix(page_type, file_path))
         return problems
 
-    def _check_files_with_prefix_outside_folder(self, page_type:FileType, all_md_files:list[Path]) -> list[Problem]:
+    def _check_files_with_prefix_outside_folder(
+        self, page_type: FileType, all_md_files: list[Path]
+    ) -> list[Problem]:
         """
         Todos os arquivos nomeados com prefixo esperado
         devem estar na pasta correspondente.
@@ -125,13 +126,11 @@ class ValidateFolders(Validation):
             if re.match(page_type.prefix_pattern, path.name):
                 relative_path_parts = path.relative_to(self.paths.vault_dir).parts
                 if page_type.folder_name not in relative_path_parts:
-                    problems.append(
-                        file_outside_folder(page_type, path)
-                    )
+                    problems.append(file_outside_folder(page_type, path))
 
         return problems
 
-    def _check_folder_has_custom_index(self, page_type:FileType) -> list[Problem]:
+    def _check_folder_has_custom_index(self, page_type: FileType) -> list[Problem]:
         """
         Pastas registradas devem ter index.md
         """
@@ -152,12 +151,10 @@ class ValidateFolders(Validation):
         for subfolder in primary_subfolders:
             if subfolder in registered or subfolder in ingnored:
                 continue
-            problems.append(
-                folder_not_registered(subfolder)
-            )
+            problems.append(folder_not_registered(subfolder))
         return problems
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     validade = ValidateFolders()
     validade.run()

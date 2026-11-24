@@ -4,11 +4,8 @@ from pathlib import Path
 from auto.constants import ERROR, LOG, WARNING
 from auto.paths import paths
 
-icons = {
-    WARNING: "⚠️",
-    ERROR: "🔴",
-    LOG: "⚪️"
-}
+icons = {WARNING: "⚠️", ERROR: "🔴", LOG: "⚪️"}
+
 
 @dataclass
 class Problem:
@@ -25,6 +22,6 @@ class Problem:
             f"- [ ] {icons.get(self.level)}: {self.message}",
             f"  - **arquivo ou pasta afetada**: [[{self.path.relative_to(paths.vault_dir)}]]",
             f"  - **sugestão**: {self.fix}",
-            ""
+            "",
         ]
         return "\n".join(content)
