@@ -4,29 +4,41 @@ from auto.validate.validate_file_metadata import ValidateMetadata
 from auto.constants import *
 from auto.problems import Problem
 from auto.paths import paths
+import sys
 
-"""
-Arquivo de rascunho por enquanto
-"""
+def run_validation() -> int:
+    """
+    Roda todos os passos de validação, sobrescreve arquivo de pendências.md.
 
-PROBLEMS = []
-STEPS = [
-    ValidateTemplate(),
-    ValidateFolders(),
-    ValidateMetadata(),
-]
+    retorna 1 se encontrar problema de nível `erro`, ou 0.
+    """
+    steps = [
+        ValidateTemplate(),
+        ValidateFolders(),
+        ValidateMetadata(),
+    ]
 
+    problems = []
 
-def update_pending(problems:Problem):
+    for step in steps:
+        problems.extend(
+            step.run()
+        )
+
     errors = [p for p in problems if p.level == ERROR]
-    warning = [p for p in problems if p.level == WARNING]
+    warnings = [p for p in problems if p.level == WARNING]
     logs = [p for p in problems if p.level == LOG]
 
+    update_pending(errors, warnings, logs)
+
+    if errors: sys.exit(1)
+
+def update_pending(errors:list[Problem], warnings:list[Problem], logs:list[Problem]):
     with open(paths.pending_file, "w") as file:
         error_heading = ["### Erros"]
         errors_md = [p.as_md() for p in errors]
         warning_heading = ["### Alertas"]
-        warning_md = [p.as_md() for p in warning]
+        warning_md = [p.as_md() for p in warnings]
         log_heading = ["### Registros"]
         log_md = [p.as_md() for p in logs]
 
@@ -34,13 +46,6 @@ def update_pending(problems:Problem):
 
         file.write("\n".join(content))
 
-def run():
-    for step in STEPS:
-        PROBLEMS.extend(
-            step.run()
-        )
-    update_pending(PROBLEMS)
-
 
 if __name__ == '__main__':
-    problems  = run()
+    run_validation()

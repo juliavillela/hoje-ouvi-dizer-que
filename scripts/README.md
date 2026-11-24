@@ -15,6 +15,8 @@ Requisitos: Python 3.14 + [Poetry](https://python-poetry.org/) 2.x.
 ```sh
 cd scripts
 poetry install
+
+git config core.hooksPath scripts/hooks # ativa o pre-commit
 ```
 
 ## Libs
@@ -53,3 +55,8 @@ poetry run python -m auto.validate.validate_folders
 ```
 poetry run python -m auto.validate.validate_file_metadata
 ```
+
+
+## notas
+
+- caso seja desejável criar um novo hook no futuro, não esquecer de tornar o arquivo executável. ex: `chmod +x scripts/hooks/pre-commit`

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Roda a verificação do vault antes de cada commit.
+# O git chama este arquivo a partir da raiz do repo.
+cd scripts || exit 1
+exec poetry run python -m auto.validate
