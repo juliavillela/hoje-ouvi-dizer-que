@@ -25,13 +25,14 @@ class VaultPaths:
 
     def get_all_md_files(self, dir:Path|None=None, ignore_private:bool=True) -> list[Path]:
         """
-        Retorna lista de paths de arquivos `.md` dentro do `dir`(opcional).
+        Retorna lista de paths de arquivos `.md` dentro do `dir`(opcional) e subpastas.
         Caso dir não seja informado, os arquivos são buscados em todo vault:
         path declarado em `self.vault_dir`
 
         Parameters:
         - dir: subpasta onde a busca deve ocorrer. Por default o vault inteiro.
-        - ignore_private: se a busca deve incluir arquivos na pasta `private` (não publicada ou sincada). Por default ignorada.
+        - ignore_private: se a busca deve incluir arquivos na pasta `private` (não publicada ou sincada).
+        Por default ignorada.
         """
         if not dir : dir = self.vault_dir
         if not dir.is_dir():
@@ -41,7 +42,7 @@ class VaultPaths:
 
         for path in dir.glob("**/*.md"):
             if ignore_private:
-                if path.as_uri().startswith(self.private_dir.as_uri()):
+                if path.is_relative_to(self.private_dir):
                     continue
             all_md_files.append(path)
 
@@ -51,6 +52,8 @@ class VaultPaths:
         """
         retorna todas as subpastas visíveis (1 nível) dentro de `dir`(opcional).
         caso `dir` não seja informado é usado o vault.
+
+        - dir: subpasta onde a busca deve ocorrer. Por default o vault inteiro.
         """
         if not dir : dir = self.vault_dir
         if not dir.is_dir():
@@ -64,4 +67,26 @@ class VaultPaths:
 
         return subfolders
 
+    def get_files(self, dir:Path|None=None, allowed_suffixes:list[str]|None=[".md"]) -> list[Path]:
+        """
+        retorna todos os arquivos (1 nível) dentro de `dir`(opcional).
+        caso `dir` não seja informado é usado o vault.
+
+        - dir: subpasta onde a busca deve ocorrer. Por default o vault inteiro.
+        - allowed_suffixes: lista de extensões a serem filtradas em caso de None, 
+        todos os tipos de arquivo serão retornados
+        """
+        if not dir : dir = self.vault_dir
+        if not dir.is_dir():
+            raise ValueError("parâmetro 'dir' não é uma pasta")
+
+        files = []
+
+        for child in dir.iterdir():
+            if child.is_file():
+                if allowed_suffixes and child.suffix in allowed_suffixes:
+                    files.append(child)
+
+        return files
+        
 paths = VaultPaths()

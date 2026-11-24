@@ -47,3 +47,9 @@ poetry run python -m auto.validate.validate_templates
 ```
 poetry run python -m auto.validate.validate_folders
 ```
+
+- **Validação de metadados dos arquivos**: Todos os arquivos contém os metadados necessários e com formato válido para aquele tipo de arquivo.
+
+```
+poetry run python -m auto.validate.validate_file_metadata
+```

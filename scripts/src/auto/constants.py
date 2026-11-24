@@ -1,17 +1,19 @@
 from auto.paths import paths
 from pathlib import Path
 from dataclasses import dataclass
+import datetime
+import re
 
 # ----- Constantes reutilizáveis -----
 
-DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 INDEX_FILE_NAME = "index.md"
 
 # Problem levels
 ERROR = "erro"
-WARNING = "aviso"
+WARNING = "alerta"
+LOG = "registro"
 
-PROBLEM_LEVELS = [ERROR, WARNING]
+PROBLEM_LEVELS = [ERROR, WARNING, LOG]
 
 # ----- Estruturas de dados -----
 
@@ -23,6 +25,18 @@ class Field:
     required: bool # true: campo deve existir e conter valor válido; false: apenas existir
     pattern: str | None = None # pattern para verificar validade
 
+    def is_valid_type(self, value) -> bool:
+        types = [self.kind]
+        if not self.required: types.append(type(None))
+        return type(value) in types
+    
+
+    def follows_pattern(self, value) -> bool:
+        if not self.required and value is None: return True
+        if self.kind is str and self.pattern:
+            return bool(re.match(self.pattern, value))
+        return True
+    
 @dataclass
 class FileType:
     """ Tipo de Arquivo: formatos específicos de .md """
@@ -59,17 +73,15 @@ DESCRIPTION_FIELD = Field (
 # created: data de criação
 CREATED_FIELD = Field(
         name="created",
-        kind= str,
-        required=True,
-        pattern=DATE_PATTERN #YYYY-MM-DD
+        kind= datetime.date,
+        required=True
     )
 
 # modified: data da última modificação relevante
 MODIFIED_FIELD = Field(
         name="modified",
-        kind= str,
-        required=False,
-        pattern=DATE_PATTERN #YYYY-MM-DD
+        kind= datetime.date,
+        required=False
     )
 
 # draft: true: arquivo não é publicado.
@@ -101,7 +113,8 @@ NOTE = FileType(
         Field(
             name="title",
             kind= str,
-            required=True
+            required=True,
+            pattern=r"^\S{3}+" # Não pode conter apenas espaço
         )
     ],
     template_name = "acontecimentos"
