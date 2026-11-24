@@ -1,10 +1,12 @@
-from auto.validate.validate_templates import ValidateTemplate
-from auto.validate.validate_folders import ValidateFolders
-from auto.validate.validate_file_metadata import ValidateMetadata
-from auto.constants import *
-from auto.problems import Problem
-from auto.paths import paths
 import sys
+
+from auto.constants import *
+from auto.paths import paths
+from auto.problems import Problem
+from auto.validate.validate_file_metadata import ValidateMetadata
+from auto.validate.validate_folders import ValidateFolders
+from auto.validate.validate_templates import ValidateTemplate
+
 
 def run_validation() -> int:
     """

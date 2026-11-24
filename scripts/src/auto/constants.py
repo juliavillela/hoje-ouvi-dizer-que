@@ -1,8 +1,9 @@
-from auto.paths import paths
-from pathlib import Path
-from dataclasses import dataclass
 import datetime
 import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from auto.paths import paths
 
 # ----- Constantes reutilizáveis -----
 

@@ -1,7 +1,8 @@
-from dataclasses import dataclass, field
-from auto.constants import ERROR, WARNING, LOG
-from auto.paths import paths
+from dataclasses import dataclass
 from pathlib import Path
+
+from auto.constants import ERROR, LOG, WARNING
+from auto.paths import paths
 
 icons = {
     WARNING: "⚠️",
