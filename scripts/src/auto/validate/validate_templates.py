@@ -1,8 +1,8 @@
 from auto.validate.base import Validation
 from auto.problems import Problem
 from auto.constants import FileType, ERROR, WARNING
-import frontmatter
 from auto.constants import *
+from auto.utils import parse_md_file
 
 # errors:
 
@@ -89,24 +89,24 @@ class ValidateTemplate(Validation):
         if page_type.template_path is None:
             return ([])
         problems = []
-        with open (page_type.template_path, "r") as file:
-            parsed = frontmatter.loads(file.read())
-            existing_fields = parsed.keys()
-            expected_fields = page_type.field_list()
+        parsed = parse_md_file(page_type.template_path)
+        
+        existing_fields = parsed.keys()
+        expected_fields = page_type.field_list()
 
-            # campos faltando no template
-            missing = list(set(expected_fields) - set(existing_fields))
-            if missing:
-                problems.append(
-                    template_with_missing_fields(page_type, missing)
-                )
+        # campos faltando no template
+        missing = list(set(expected_fields) - set(existing_fields))
+        if missing:
+            problems.append(
+                template_with_missing_fields(page_type, missing)
+            )
 
-            # campos sobrando no template
-            extra = list(set(existing_fields) - set(expected_fields))
-            if extra:
-                problems.append(
-                    template_with_extra_fields(page_type, extra)
-                )
+        # campos sobrando no template
+        extra = list(set(existing_fields) - set(expected_fields))
+        if extra:
+            problems.append(
+                template_with_extra_fields(page_type, extra)
+            )
         return problems
 
     def _check_extra_templates(self) -> list[Problem]:
