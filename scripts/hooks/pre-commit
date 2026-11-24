@@ -3,3 +3,5 @@
 # O git chama este arquivo a partir da raiz do repo.
 cd scripts || exit 1
 exec poetry run python -m auto.validate
+exec poetry run ruff check
+exec poetry run ruff format --check
