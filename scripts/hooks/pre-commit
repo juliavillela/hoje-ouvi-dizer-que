@@ -2,6 +2,18 @@
 # Roda a verificação do vault antes de cada commit.
 # O git chama este arquivo a partir da raiz do repo.
 cd scripts || exit 1
-exec poetry run python -m auto.validate
-exec poetry run ruff check
-exec poetry run ruff format --check
+echo "→ VALIDANDO VAULT..."
+poetry run python -m auto.validate || {
+    echo "\n\n-----\n✗ vault com problemas, detalhes em 'pendências.md'." >&2
+    exit 1
+}
+echo "→ VALIDANDO LINT..."
+poetry run ruff check || {
+    echo "\n\n-----\n✗ ruff check falhou. Rode: poetry run ruff check --fix" >&2
+    exit 1
+}
+echo "→ VALIDANDO FORMAT..."
+poetry run ruff format --check || {
+    echo "\n\n-----\n✗ Ruff formatação falhou. Rode: poetry run ruff format" >&2
+    exit 1
+}
