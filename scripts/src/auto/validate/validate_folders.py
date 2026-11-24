@@ -36,6 +36,14 @@ def folder_not_registered(folder_path:Path) -> Problem:
         fix="Manual: registrar ou ignorar."
     )
 
+def folder_without_index(page_type:FileType) -> Problem:
+    return Problem(
+        level=WARNING,
+        message=f"Pasta registrada não tem index: `{page_type.folder_name}`",
+        path= Path(page_type.folder_path, INDEX_FILE_NAME),
+        fix="Manual: criar `index.md` dentro da pasta."
+    )
+
 class ValidateFolders(Validation):
     def __init__(self):
         category = "Validação de pastas e prefixos"
@@ -52,11 +60,18 @@ class ValidateFolders(Validation):
             # validar existência
             (problems, validate_files) = self._check_folder_exists(page_type)
             self.problems.extend(problems)
-            
+
             # validar consistência de nomeclatura dentro da pasta
             if validate_files and page_type.prefix_pattern:
-                problems = self._check_files_in_folder_have_prefix(page_type)
-                self.problems.extend(problems)
+                self.problems.extend(
+                    self._check_files_in_folder_have_prefix(page_type)
+                )
+
+            # validar index customizado
+            if validate_files:
+                self.problems.extend(
+                    self._check_folder_has_custom_index(page_type)
+                )
             
             # checar arquivos com prefixo fora da pasta esperada
             if page_type.prefix_pattern:
@@ -90,7 +105,7 @@ class ValidateFolders(Validation):
         for file_path in all_files:
             name = file_path.name
             prefix_match = re.match(page_type.prefix_pattern, name)
-            if prefix_match is None and name != "index.md":
+            if prefix_match is None and name != INDEX_FILE_NAME:
                 problems.append(
                     filename_without_prefix(page_type, file_path)
                 )
@@ -113,6 +128,15 @@ class ValidateFolders(Validation):
                     )
 
         return problems
+
+    def _check_folder_has_custom_index(self, page_type:FileType) -> list[Problem]:
+        """
+        Pastas registradas devem ter index.md
+        """
+        index_path = Path(page_type.folder_path, INDEX_FILE_NAME)
+        if not index_path.is_file():
+            return [folder_without_index(page_type)]
+        return []
 
     def _check_unregistered_folders(self) -> list[Problem]:
         """
