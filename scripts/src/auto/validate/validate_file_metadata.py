@@ -72,7 +72,8 @@ class ValidateMetadata(Validation):
                 # verificar se o valor do campo é válido
                 value = parsed.get(field.name)
                 is_valid_type = field.is_valid_type(value)
-                follows_pattern = field.follows_pattern(value)
+                if is_valid_type:
+                    follows_pattern = field.follows_pattern(value)
                 if not is_valid_type or not follows_pattern:
                     problems.append(file_with_invalid_field(file, field.name, value))
 

@@ -99,5 +99,20 @@ class VaultPaths:
 
         return files
 
+    def find_by_name(self, file_name: str, dir: Path | None = None):
+        if not dir:
+            dir = self.vault_dir
+        if not dir.is_dir():
+            raise ValueError("parâmetro 'dir' não é uma pasta")
+
+        matches = []
+
+        all_files = self.get_all_md_files(dir, False)
+        for file in all_files:
+            if file.name == file_name:
+                matches.append(file)
+
+        return matches
+
 
 paths = VaultPaths()

@@ -1,7 +1,9 @@
 import re
+from pathlib import Path
 
 from auto.constants import *
 from auto.constants import ERROR, WARNING, FileType
+from auto.paths import paths
 from auto.problems import Problem
 from auto.validate.base import Validation
 
