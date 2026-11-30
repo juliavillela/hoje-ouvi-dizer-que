@@ -17,3 +17,5 @@ Pelo que entendi, o objetivo da organização é documentar e analizar o nível 
 - [Observatório de Olho na Censura](https://deolhonacensura.org.br/): monitoramento, registro e análise de casos de censura que afetam a liberdade de expressão, o direito à comunicação e o acesso à informação no Brasil.
 - [Notícias](https://diracom.org/nossas-acoes/noticias): Análise de casos recentes, divulgação, etc.
 - [Formação](https://cursos.diracom.org/): Inscrição em cursos.
+
+**related**:: [[$soberania-digital]], [[$regulamentação-das-redes]]
