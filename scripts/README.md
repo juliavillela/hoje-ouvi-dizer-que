@@ -88,6 +88,9 @@ Módulo em andamento. O objetivo é automatizar o agrupamento de certos tipos de
     poetry run python -m auto.collect.note_snippets
     ```
 
+    **opções**: 
+        - `--dry-run` (altera apenas collection.md), `--create` (tenta criar arquivos de referência que ainda não existem)
+
 ### write_md (temporário)
 Provavelmente será agrupado em uma pasta utils futura: não é um módulo que deve ser rodado sozinho. 
 

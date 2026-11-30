@@ -1,3 +1,4 @@
+import argparse
 import datetime
 import re
 from pathlib import Path
@@ -27,7 +28,14 @@ COLLECTION_FILE = Path(paths.private_dir, "collections.md")
 
 internal_link_pttrn = r"\[\[(?P<ref>[^\]\|]+)\|?(?P<alias>.*?)\]\]"
 start_pttrn = r"^<< "
+
+# marcadores que definem trechos de caderno a serem extraídos
 snippet_start = start_pttrn + internal_link_pttrn
+snippet_end = r"^-----$"
+
+# marcadores do trecho de ref files que podem ser sobrecritos
+snippet_marker_start = r"^%%start-caderno%%$"
+snippet_marker_end = r"^%%end-caderno%%$"
 
 
 class Extractor(BaseModel):
@@ -126,32 +134,38 @@ class NoteCollection(BaseModel):
 
 note_snippet_extractor = Extractor(
     start=re.compile(snippet_start, flags=re.MULTILINE),
-    end=re.compile(r"^-----$", flags=re.MULTILINE),
+    end=re.compile(snippet_end, flags=re.MULTILINE),
 )
 
 
 note_snippet_markers = Extractor(
-    start=re.compile(r"^%%start-caderno%%", flags=re.MULTILINE),
-    end=re.compile(r"^%%end-caderno%%", flags=re.MULTILINE),
+    start=re.compile(snippet_marker_start, flags=re.MULTILINE),
+    end=re.compile(snippet_marker_end, flags=re.MULTILINE),
 )
 
 
-def update_note_collections(dry_run=False):
+def update_note_collections(dry_run=False, auto_create=False):
     all = find_snippets_in_notes(NOTE.folder_path)
     groups = collect_by_ref(all)
+    print(
+        f"  foram encontrados {len(all)} snippets em {len(groups)} arquivos de coleção"
+    )
     for name, collection in groups.items():
-        print("updating: ", name)
         if not dry_run:
-            success = update_ref_file(collection)
+            success = update_ref_file(collection, auto_create)
             if success:
-                print("  ✓arquivo atualizado com sucesso")
+                print(f"    ✓{name}")
                 collection.last_update = datetime.datetime.now()
             else:
-                print("  ❌arquivo não pode ser atualizado")
-    fill_report(COLLECTION_FILE, groups)
+                print(f"    ❌{name}")
+    fill_report(COLLECTION_FILE, groups, dry_run, auto_create)
 
 
 def clean_content(content: str) -> str:
+    """
+    Remove linhas vazias do texto. polêmico.
+    Quebra algumas formatações (blocks separados viram uma coisa só)
+    """
     lines = content.split("\n")
     filled_lines = [l for l in lines if len(l) > 0]
     return "\n".join(filled_lines)
@@ -215,7 +229,7 @@ def collect_by_ref(snippets: list[NoteSnippet]) -> dict[str, NoteCollection]:
             matches = paths.find_by_name(snippet.ref_file_name + ".md")
             messages = []
             if not matches:
-                messages.append("arquivo não encontrado.")
+                messages.append("arquivo não encontrado")
             if len(matches) == 1:
                 path = matches[0]
             if len(matches) > 1:
@@ -233,8 +247,15 @@ def collect_by_ref(snippets: list[NoteSnippet]) -> dict[str, NoteCollection]:
     return refs
 
 
-def fill_report(path: Path, groups: dict):
-    metadata = {"created": datetime.datetime.now()}
+def fill_report(path: Path, groups: dict, dry_run, auto_create):
+    """
+    Preenche arquivo interno resumindo status de note_collections.
+    """
+    metadata = {
+        "created": datetime.datetime.now(),
+        "dry_run": dry_run,
+        "auto_create": auto_create,
+    }
 
     content = []
 
@@ -246,8 +267,57 @@ def fill_report(path: Path, groups: dict):
     overwrite_file(path, metadata, content)
 
 
-def update_ref_file(collection: NoteCollection):
+def auto_create_file_from_type(file_type: FileType, name_stem: str) -> Path | None:
+    """
+    Cria arquivo a partir de template. Clona o conteúdo do template para dentro do arquivo.
+
+    - file_type: tipo de arquivo a ser criado. Daqui será deduzido o path do arquivo
+    e o template a ser clonado.
+    - name_stem: nome do arquivo, sem suffixo.
+
+    returns:
+    - Path: path do arquivo, se tudo der certo.
+    - None: se algo der errado
+    """
+    if not file_type.folder_path or file_type.template_path:
+        return None
+
+    path = Path(file_type.folder_path, f"{name_stem}.md")
+    assert not path.exists()
+
+    template = parse_md_file(file_type.template_path)
+    metadata = template.metadata
+
+    overwrite_file(path, metadata, template.content, create=True)
+    return path
+
+
+def deduce_file_type_from_name(name_stem: str) -> FileType | None:
+    matches = []
+    for type in PAGE_TYPES:
+        if re.match(type.prefix_pattern, name_stem):
+            matches.append(type)
+
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def auto_create_ref_file(collection: NoteCollection) -> bool:
+    f_name = collection.snippets[0].ref_file_name
+    f_type = deduce_file_type_from_name(collection.snippets[0].ref_file_name)
+    if f_type and f_name:
+        new_file = auto_create_file_from_type(f_type, f_name)
+        if new_file:
+            collection.ref_file = new_file
+            return True
+    return False
+
+
+def update_ref_file(collection: NoteCollection, auto_create=False):
     if not collection.ref_file:
+        if auto_create and not auto_create_ref_file(collection):
+            collection.messages.append("Não foi possível auto-criar arquivo")
         return False
 
     post = parse_md_file(collection.ref_file)
@@ -256,9 +326,10 @@ def update_ref_file(collection: NoteCollection):
     (start, end) = note_snippet_markers.find_all(content)
 
     if len(start) != 1 or len(end) != 1:
-        raise ValueError(
+        collection.messages.append(
             f"A quantidade de marcadores encontrada não está correta -> start: {len(start)}; end: {len(end)}"
         )
+        return False
 
     start = start[0]
     end = end[0]
@@ -274,11 +345,22 @@ def update_ref_file(collection: NoteCollection):
 
     metadata = post.metadata
 
+    # atualizar `modified` para a data do último snippet
+    # exceto se a data inserida já for mais recente (edições manuais ao restante do arquivo)
     updated = metadata.get(MODIFIED_FIELD.name)
     most_recent_snippet = collection.snippets[0].date
 
     if not updated or most_recent_snippet > updated:
         metadata[MODIFIED_FIELD.name] = collection.snippets[0].date
+
+    # corrige `created` se necessário
+    created = metadata.get(CREATED_FIELD.name)
+    oldest_snippet = collection.snippets[-1].date
+
+    # caso {{date}}
+    # caso de snippet ser mais antigo que atual created
+    if created == "{{date}}" or created > oldest_snippet:
+        metadata[CREATED_FIELD.name] = oldest_snippet
 
     overwrite_file(collection.ref_file, metadata, final)
 
@@ -286,4 +368,27 @@ def update_ref_file(collection: NoteCollection):
 
 
 if __name__ == "__main__":
-    update_note_collections()
+    parser = argparse.ArgumentParser(
+        description="Atualiza arquivos de coleção a partir de notas"
+    )
+    parser.add_argument(
+        "--create",
+        action="store_true",
+        help="tenta criar arquivos de ref citados que ainda não existem",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Varre as notas e agrupa, atualiza collections.md, mas não mexe nos arquivos de coleção",
+    )
+    args = parser.parse_args()
+
+    if args.dry_run and args.create:
+        parser.error(
+            "auto_create and dry_run são incompatíveis. apenas um pode ser verdadeiro"
+        )
+
+    print(
+        f"---- atualizando arquivos de coleção. dry_run: {args.dry_run} | auto_create: {args.create}"
+    )
+    update_note_collections(dry_run=args.dry_run, auto_create=args.create)

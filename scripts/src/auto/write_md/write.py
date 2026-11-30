@@ -17,7 +17,7 @@ def md_quote_block(type: str, heading: str, content: str) -> str:
     return "\n".join(block)
 
 
-def overwrite_file(file_path: Path, metadata: dict, body: str) -> None:
+def overwrite_file(file_path: Path, metadata: dict, body: str, create=False) -> None:
     """
     reescreve um arquivo inteiro.
     """
@@ -26,7 +26,8 @@ def overwrite_file(file_path: Path, metadata: dict, body: str) -> None:
         raise ValueError(
             f"keyword protegida `content` está nos metadados para arquivo {file_path}"
         )
-    if not file_path.is_file() or file_path.suffix != ".md":
+    assert file_path.suffix == ".md"
+    if not file_path.is_file() and not create:
         raise ValueError(f"path {file_path} não é um arquivo válido.")
     # montar conteudo e sobrescrever
     content = frontmatter.Post(**metadata, content=body)
