@@ -1,5 +1,5 @@
 ---
-title: Hoje ouvi dizer que
+title: ▲
 description:
 created: 2026-11-06
 modified: 2026-11-06

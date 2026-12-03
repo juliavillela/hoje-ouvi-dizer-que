@@ -1,7 +1,7 @@
 ---
 created: 2026-11-27
 description: null
-draft: true
+draft: false
 modified: 2026-11-27
 ---
 
@@ -13,6 +13,7 @@ modified: 2026-11-27
 ## Minhas anotações
 **Anotações relacionadas ao longo do tempo**
 %%start-caderno%%
-### [[caderno/2026-11-27.md|2026-11-27]]:
-- [post](-) : entrevista curtinha com Marcelo, um dos indígenas aprovados, descendente do povo Kariri.
+>[!note] 27/11/2026[[caderno/2026-11-27.md|*]]
+>[post](-) : entrevista curtinha com Marcelo, um dos indígenas aprovados, descendente do povo Kariri.
+
 %%end-caderno%%
