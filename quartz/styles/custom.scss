@@ -1,8 +1,238 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
-article img {
-  max-width: min(100%, 600px);
-  max-height: 500px;
-  object-fit: contain;
+$readable-poop: #af9618;
+$pretty-pink: #ff7d7d;
+$yellow-egg: #fdda58;
+$deep-red: #b30c3c;
+$all-good-green: #22a582;
+$neutral-blue: #478b96;
+$muted-brown: #e4e0d852;
+
+// --- by funcition
+$internal-link-font-family: var(--codeFont);
+$internal-link-bg: var(--highlight);
+$internal-link-bg-hover: $yellow-egg;
+
+$external_link_color: $readable-poop;
+$graphic-accent-color: $pretty-pink;
+$dark-bg-color: $muted-brown;
+
+
+$article_h_color: var(--secondary);
+$article_h_detail: $article_h_color;
+
+$problem-color: $deep-red;
+$success-color: $all-good-green;
+$quote-color: $readable-poop;
+$summary-color: $neutral-blue;
+$note-color: $article_h_color;
+
+$border-weight: 5px;
+
+// ----- LINKS
+
+// ----- external links
+a.external.external-link{
+  color: $external_link_color;
+  text-decoration: underline;
+
+  & svg.external-icon > path{
+    stroke: $pretty-pink;
+  }
+}
+
+// ---- internal links
+a.internal{
+    border-radius: 2px;
+    padding: 0.1rem 0.2rem;
+    font-family: $internal-link-font-family;
+    font-weight: 300;
+    color: unset;
+
+    &:hover{
+      background-color: $yellow-egg;
+    }
+}
+
+// ----- GRAPHIC ACCENTS
+
+// link oculto para copiar link p/ header
+a.internal.internal-link[role="anchor"]{
+  background-color: unset;
+  color: $graphic-accent-color;
+  
+  & svg {
+    stroke-width: 3;
+  }
+}
+
+// separador do breadcrumb
+.breadcrumb-element > p {
+  color: $graphic-accent-color;
+}
+
+//toggle das pastas
+.folder-container.nav-folder-title.tree-item-self > svg{
+  stroke-width: 3;
+  stroke: $graphic-accent-color;
+}
+
+// ----- NAVBAR
+
+// cada item da lista que é arquivo
+.nav-file-title.tree-item-self{
+    font-family: $internal-link-font-family;
+    font-weight: 300;
+    font-size: .9rem;
+    &:hover, &.active.is-active{
+      background-color: $internal-link-bg-hover;
+    }
+    &.active.is-active{
+      color: var(--dark)
+    }
+}
+// compactação da lista
+ul.content.tree-item-children>li{
+    margin-bottom: .8rem;
+    line-height: .9;
+}
+
+.folder-container div>a:hover{
+  color: $pretty-pink;
+}
+
+li:has(.folder-container.nav-folder-title.tree-item-self[data-folderpath="caderno/index"]) {
+  display: none;
+}
+// ----- ARTICLE
+.article-title{
+  font-family: $internal-link-font-family;
+  // font-weight: 400;
+}
+
+div.markdown-preview-view.markdown-rendered p{
+  margin-top: 0;
+  &>strong {
+    color:unset;
+  }
+}
+
+// deixa content meta mais sutil
+.content-meta {
+    color: var(--gray);
+    margin-top: 0;
+    font-size: small;
+}
+
+// headings dentro de artigo
+div.markdown-preview-view.markdown-rendered > h1,
+div.markdown-preview-view.markdown-rendered > h2, 
+div.markdown-prevweightiew-view.markdown-rendered > h3,
+div.markdown-preview-view.markdown-rendered > h4,
+div.markdown-preview-view.markdown-rendered > h5, 
+div.markdown-preview-view.markdown-rendered > h6{
+  color: $article_h_color;
+  font-weight: 400;
+  // border-left: solid $border-weight $article_h_detail;
+  // padding-left: 0.4rem;
+  margin-top: 2.5rem;
+  margin-bottom: .6rem;
+}
+
+blockquote{
+  background-color: $dark-bg-color;
+  border: none;
+  font-style: italic;
+}
+
+// ----- footer
+.footer{
+  opacity: 1;
+}
+
+// ----- callouts
+
+.callout-title{
+    padding: 1rem 0 0 0;
+    margin-bottom: .6rem;
+    border-bottom: solid 1px var(--color);
+}
+
+.callout{
+    border: none;
+    border-left: 5px solid var(--color);
+    border-radius: 0;
+    background-color: $dark-bg-color;
+    font-style: unset;
+
+    // Caso especial NOTE
+    &[data-callout="note"]{
+      background-color: transparent;
+      --color: var(--secondary);
+      padding: 0;
+      border: none;
+      margin: 0;
+
+      & .callout-title{
+        border-bottom: none;
+        padding: .6rem 0 0 0;
+      }
+
+      & > .callout-content{
+        padding: 0 1.5rem;
+      }
+    }
+
+    //colapsável
+    &.is-collapsed{
+      & .callout-title{
+        border-bottom: none;
+      }
+    }
+
+    // remover espaço excessivo entre p
+    & .callout-content > p,
+    & .callout-content > ul {
+      margin-top: 0;
+    }
+
+    //---sobrescrevendo as cores
+
+    // cor base azul neutro
+    &[data-callout="abstract"],
+    &[data-callout="info"],
+    &[data-callout="todo"],
+    &[data-callout="tip"] {
+      --color: #478b96;
+    }
+
+    // algo está errado
+    &[data-callout="failure"],
+    &[data-callout="danger"],
+    &[data-callout="bug"] {
+      --color: #b30c3c;
+    }
+
+    // texto externo (quote)
+    &[data-callout="quote"] {
+      --color: #af9618;
+    }
+
+    // mesma cor do heading
+    &[data-callout],
+    &[data-callout="note"] {
+      --color: #4b6464;
+    }
+
+}
+
+// ---- folder index
+
+.page-listing .section-li {
+  & .meta{
+    font-size: small;
+  }
+  & .desc h3{
+    font-size: 14px;
+  }
 }
