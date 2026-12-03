@@ -13,6 +13,14 @@ LOG = "registro"
 
 PROBLEM_LEVELS = [ERROR, WARNING, LOG]
 
+# ----- rascunhos de padrões utilizados na escrita -----
+TEMP_MARKER = (
+    r"\(\#temp\)"  # (#temp) marca bullet points que não agregam valor longo prazo
+)
+POSSIBLE_CARD_MARKER = (
+    r"\(\#ficha\)"  # (#ficha) marca bullet point que tem potencial de virar ficha
+)
+
 # ----- Campos de metatados obrigatórios em todos os arquivos -----
 
 # description: descrição breve
@@ -30,6 +38,8 @@ DRAFT_FIELD = Field(
     kind=bool,
     required=True,
 )
+
+UNLISTED_FIELD = Field(name="unlisted", kind=bool, required=True)
 
 BASE_FIELDS = [DESCRIPTION_FIELD, CREATED_FIELD, MODIFIED_FIELD, DRAFT_FIELD]
 
@@ -53,7 +63,7 @@ PERSON = FileType(
 NOTE = FileType(
     folder_name="caderno",
     prefix_pattern=r"^\d{4}-\d{2}-\d{2}",
-    fields=BASE_FIELDS,
+    fields=[*BASE_FIELDS, UNLISTED_FIELD],
     template_name="caderno",
 )
 
@@ -78,6 +88,13 @@ EVENTS = FileType(
     fields=BASE_FIELDS,
 )
 
+THEMES = FileType(
+    folder_name="temas",
+    prefix_pattern=r"^$",  # começa com $
+    template_name="temas",
+    fields=BASE_FIELDS,
+)
+
 # rascunho, não registrado ainda
 MEDIA_PIECES = FileType(
     folder_name="fichas",
@@ -95,4 +112,4 @@ MEDIA_PIECES = FileType(
 )
 
 # lista de todos os tipos de página a serem validados
-PAGE_TYPES = [PERSON, NOTE, PROFILE, INSTITUTIONS, EVENTS]
+PAGE_TYPES = [PERSON, NOTE, PROFILE, INSTITUTIONS, EVENTS, THEMES]

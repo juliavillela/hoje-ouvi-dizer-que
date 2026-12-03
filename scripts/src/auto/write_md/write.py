@@ -4,17 +4,19 @@ import frontmatter
 
 
 # ---- blocos de formatação do obsidian
-def md_quote_block(type: str, heading: str, content: str) -> str:
+def md_quote_block(
+    type: str, heading: str, content: str, collapse: bool = False
+) -> str:
     """
     Retorna string formatada para ser um bloco de quote do obsidian
     """
-    block = [f">[!{type}] {heading}"]
+    block = [f">[!{type}]{'-' if collapse else ''} {heading}"]
 
     paragraphs = content.split("\n")
     paragraphs = [f">{p}" for p in paragraphs]
 
     block.extend(paragraphs)
-    return "\n".join(block)
+    return "\n".join(block) + "\n"
 
 
 def overwrite_file(file_path: Path, metadata: dict, body: str, create=False) -> None:

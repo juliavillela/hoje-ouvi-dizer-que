@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from auto.constants import *
 from auto.paths import paths
 from auto.utils import parse_md_file
-from auto.write_md.write import overwrite_file
+from auto.write_md.write import md_quote_block, overwrite_file
 
 """
 Arquivos de coleção: EVENTS + THEMES
@@ -105,6 +105,14 @@ class NoteSnippet(BaseModel):
         if self.content:
             link = f"[[{self.src_file.relative_to(paths.vault_dir)}|{self.date.isoformat()}]]"
             return f"### {link}:\n{clean_content(self.content)}"
+        return ""
+
+    def as_md_block(self):
+        if self.content:
+            title = f"{self.date.day}/{self.date.month}/{self.date.year}[[{self.src_file.relative_to(paths.vault_dir)}|*]]"
+            return md_quote_block(
+                "note", title, clean_content(self.content), collapse=False
+            )
         return ""
 
 
@@ -339,7 +347,7 @@ def update_ref_file(collection: NoteCollection, auto_create=False):
 
     collection.snippets.sort(key=lambda s: s.date, reverse=True)
 
-    snippets = "\n".join([s.as_md() for s in collection.snippets])
+    snippets = "\n".join([s.as_md_block() for s in collection.snippets])
 
     final = f"{before}\n{snippets}\n{after}"
 
